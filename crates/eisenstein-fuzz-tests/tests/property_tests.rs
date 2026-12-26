@@ -33,13 +33,11 @@ impl Lcg {
     }
 
     fn next_i32(&mut self) -> i32 {
-        self.state = self.state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.state = self
+            .state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((self.state >> 33) & 0xFFFFFFFF) as i32
-    }
-
-    fn next_i16(&mut self) -> i16 {
-        self.state = self.state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        ((self.state >> 48) & 0xFFFF) as i16
     }
 }
 
@@ -49,10 +47,18 @@ impl Lcg {
 fn rotation_identity_deterministic() {
     // Test boundary values (avoid i32::MIN since -i32::MIN overflows)
     let cases: &[(i32, i32)] = &[
-        (0, 0), (1, 0), (0, 1), (1, 1), (-1, -1),
-        (i32::MAX, 0), (0, i32::MAX),
-        (i32::MIN + 1, 0), (0, i32::MIN + 1),
-        (1, -1), (-1, 1), (100, -57),
+        (0, 0),
+        (1, 0),
+        (0, 1),
+        (1, 1),
+        (-1, -1),
+        (i32::MAX, 0),
+        (0, i32::MAX),
+        (i32::MIN + 1, 0),
+        (0, i32::MIN + 1),
+        (1, -1),
+        (-1, 1),
+        (100, -57),
         (i32::MAX / 2, i32::MIN / 2),
     ];
     for &(a, b) in cases {
@@ -62,7 +68,13 @@ fn rotation_identity_deterministic() {
             ra = na;
             rb = nb;
         }
-        assert_eq!((ra, rb), (a, b), "6-fold rotation failed for ({}, {})", a, b);
+        assert_eq!(
+            (ra, rb),
+            (a, b),
+            "6-fold rotation failed for ({}, {})",
+            a,
+            b
+        );
     }
 }
 
@@ -71,15 +83,21 @@ fn rotation_identity_random() {
     let mut rng = Lcg::new(42);
     for _ in 0..100_000 {
         // Stay within safe range to avoid overflow: |a| + |b| < i32::MAX
-        let a = (rng.next_i32() >> 1); // range roughly ±1B
-        let b = (rng.next_i32() >> 1);
+        let a = rng.next_i32() >> 1; // range roughly ±1B
+        let b = rng.next_i32() >> 1;
         let (mut ra, mut rb) = (a, b);
         for _ in 0..6 {
             let (na, nb) = rotate(ra, rb);
             ra = na;
             rb = nb;
         }
-        assert_eq!((ra, rb), (a, b), "6-fold rotation failed for ({}, {})", a, b);
+        assert_eq!(
+            (ra, rb),
+            (a, b),
+            "6-fold rotation failed for ({}, {})",
+            a,
+            b
+        );
     }
 }
 
@@ -88,7 +106,11 @@ fn rotation_identity_random() {
 #[test]
 fn norm_nonneg_deterministic() {
     let cases: &[(i32, i32)] = &[
-        (0, 0), (1, 0), (0, 1), (-1, -1), (100, -200),
+        (0, 0),
+        (1, 0),
+        (0, 1),
+        (-1, -1),
+        (100, -200),
         (i32::MAX / 2, i32::MIN / 2),
     ];
     for &(a, b) in cases {
@@ -174,9 +196,11 @@ fn rotation_preserves_norm() {
         let ra = -b;
         let rb = a - b;
         let n_rot = ra * ra - ra * rb + rb * rb;
-        assert_eq!(n_orig, n_rot,
+        assert_eq!(
+            n_orig, n_rot,
             "Rotation changed norm: ({}, {}) norm={} → ({}, {}) norm={}",
-            a, b, n_orig, ra, rb, n_rot);
+            a, b, n_orig, ra, rb, n_rot
+        );
     }
 }
 
@@ -184,14 +208,17 @@ fn rotation_preserves_norm() {
 
 #[test]
 fn conjugate_involution_deterministic() {
-    let cases: &[(i32, i32)] = &[
-        (0, 0), (1, 0), (0, 1), (1, 1), (-1, -1), (3, -2), (100, 57),
-    ];
+    let cases: &[(i32, i32)] = &[(0, 0), (1, 0), (0, 1), (1, 1), (-1, -1), (3, -2), (100, 57)];
     for &(a, b) in cases {
         let (c1a, c1b) = conjugate(a, b);
         let (c2a, c2b) = conjugate(c1a, c1b);
-        assert_eq!((c2a, c2b), (a, b),
-            "Conjugate involution failed for ({}, {})", a, b);
+        assert_eq!(
+            (c2a, c2b),
+            (a, b),
+            "Conjugate involution failed for ({}, {})",
+            a,
+            b
+        );
     }
 }
 
@@ -203,8 +230,13 @@ fn conjugate_involution_random() {
         let b = rng.next_i32();
         let (c1a, c1b) = conjugate(a, b);
         let (c2a, c2b) = conjugate(c1a, c1b);
-        assert_eq!((c2a, c2b), (a, b),
-            "Conjugate involution failed for ({}, {})", a, b);
+        assert_eq!(
+            (c2a, c2b),
+            (a, b),
+            "Conjugate involution failed for ({}, {})",
+            a,
+            b
+        );
     }
 }
 
@@ -217,8 +249,7 @@ fn conjugate_preserves_norm() {
         let n_orig = norm(a, b);
         let (ca, cb) = conjugate(a, b);
         let n_conj = norm(ca, cb);
-        assert_eq!(n_orig, n_conj,
-            "Conjugate changed norm for ({}, {})", a, b);
+        assert_eq!(n_orig, n_conj, "Conjugate changed norm for ({}, {})", a, b);
     }
 }
 
@@ -240,10 +271,18 @@ fn disk_no_duplicates_small() {
         let disk = eisenstein::HexDisk::radius(r);
         let points: Vec<eisenstein::E12> = disk.iter().collect();
         let unique: HashSet<eisenstein::E12> = points.iter().copied().collect();
-        assert_eq!(unique.len(), points.len(),
-            "Duplicates in HexDisk radius {}", r);
-        assert_eq!(points.len() as u64, disk.count(),
-            "Count mismatch at radius {}", r);
+        assert_eq!(
+            unique.len(),
+            points.len(),
+            "Duplicates in HexDisk radius {}",
+            r
+        );
+        assert_eq!(
+            points.len() as u64,
+            disk.count(),
+            "Count mismatch at radius {}",
+            r
+        );
     }
 }
 
@@ -252,8 +291,13 @@ fn disk_all_points_inside() {
     for r in 0u32..=15 {
         let disk = eisenstein::HexDisk::radius(r);
         for p in disk.iter() {
-            assert!(disk.contains(&p),
-                "Point ({}, {}) outside disk of radius {}", p.a(), p.b(), r);
+            assert!(
+                disk.contains(&p),
+                "Point ({}, {}) outside disk of radius {}",
+                p.a(),
+                p.b(),
+                r
+            );
         }
     }
 }

@@ -34,7 +34,11 @@ fn main() -> ExitCode {
                 .current_dir(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".into()))
                 .status()
                 .expect("failed to run eisenstein-bench");
-            if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+            if status.success() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
         }
         "fuzz" => {
             // Run property tests from eisenstein-fuzz-tests
@@ -44,7 +48,11 @@ fn main() -> ExitCode {
                 .current_dir(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".into()))
                 .status()
                 .expect("failed to run eisenstein-fuzz-tests");
-            if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+            if status.success() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
         }
         "codegen" => {
             // Delegate to hexgrid-gen binary
@@ -54,7 +62,11 @@ fn main() -> ExitCode {
                 .current_dir(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".into()))
                 .status()
                 .expect("failed to run hexgrid-gen");
-            if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+            if status.success() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
         }
         "check" => {
             // CI mode: run fuzz tests + benchmarks
