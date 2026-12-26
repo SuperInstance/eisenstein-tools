@@ -2,6 +2,7 @@
 name = "eisenstein-bench"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
-eisenstein = "0.3"
+eisenstein.workspace = true
