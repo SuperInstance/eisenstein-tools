@@ -1,12 +1,15 @@
 [package]
 name = "eisenstein-tools"
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.75"
+description = "Unified dev tooling for eisenstein: bench, fuzz and codegen in one workspace"
 license = "MIT"
 repository = "https://github.com/SuperInstance/eisenstein-tools"
-description = "Unified dev tooling for eisenstein — bench, fuzz, codegen"
-
+documentation = "https://docs.rs/eisenstein-tools"
+readme = "README.md"
+keywords = ["eisenstein", "benchmark", "fuzzing", "codegen", "tooling"]
+categories = ["command-line-utilities", "development-tools"]
+edition = "2021"
+rust-version = "1.75"
 [[bin]]
 name = "eisenstein-tools"
 path = "src/main.rs"
